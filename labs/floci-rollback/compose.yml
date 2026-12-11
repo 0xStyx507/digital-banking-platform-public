@@ -1,0 +1,31 @@
+services:
+  banking:
+    image: ${BANK_LAB_IMAGE:?}
+    pull_policy: never
+    environment:
+      GOMEMLIMIT: ${BANK_LAB_MEMORY:?}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--noproxy", "*", "http://127.0.0.1:8080/api/ledger"]
+      interval: 2s
+      timeout: 3s
+      retries: 12
+
+  floci:
+    # Floci 1.6.0; pin the image used by this lab.
+    image: floci/floci:latest@sha256:195b29ab66504a377114607dab52093ca412cbbeb067e476d58e5a01002ad385
+    environment:
+      FLOCI_DEFAULT_REGION: us-east-1
+    volumes:
+      - lab_logs:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--noproxy", "*", "http://127.0.0.1:4566/_floci/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+networks:
+  default:
+    internal: true
+
+volumes:
+  lab_logs:

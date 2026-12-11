@@ -33,3 +33,32 @@ Las pruebas ejercitan el servidor HTTP, saldos, conflictos de idempotencia, vali
 ## Límites
 
 Solo escucha en loopback. Es una simulación con dos cuentas ficticias y un máximo de 200 transferencias por sesión del servidor. Los saldos, el historial y las claves de idempotencia viven en memoria y se reinician al detener el proceso. No incluye autenticación, persistencia, aplicación móvil, base de datos, infraestructura productiva ni fondos reales.
+
+## Laboratorio CloudOps sin AWS
+
+Con Docker Engine, Compose v2, Bash, Git, OpenSSL, jq y GNU timeout, ejecuta
+desde un clon:
+
+```sh
+bash labs/floci-rollback/run.sh
+```
+
+Se compilan dos imágenes a partir del mismo código confirmado en `HEAD`,
+con identificadores distintos. La imagen sana sirve la interfaz y la API
+en loopback. La prueba comprueba una transferencia ficticia (201) y su
+reintento idempotente (200), con un solo débito y crédito. La candidata falla
+de forma controlada por una configuración inválida del runtime Go.
+El rollback restaura el ID exacto de la imagen anterior y comprueba que el
+ledger vuelve a los saldos iniciales y que la clave anterior ya no existe:
+en el nuevo proceso, una transferencia con esa misma clave se acepta como
+nueva y su reintento se deduplica dentro de esa sesión.
+
+El [workflow CloudOps Lab](.github/workflows/cloudops-lab.yml) repite el
+ejercicio y comprueba tres marcadores sintéticos escritos y releídos en
+CloudWatch Logs emulado por Floci 1.6.0. Solo contienen una fase y un ID de
+imagen, sin saldos, importes ni datos personales. La red es interna, no hay
+puertos publicados ni socket Docker en los contenedores. La descarga inicial
+de imágenes depende de Internet; el laboratorio no usa cuenta, credenciales
+ni servicios AWS reales. Al terminar retira sus contenedores, volúmenes e
+imágenes de prueba. No demuestra persistencia de transacciones, rollback de
+datos, recuperación financiera ni operación productiva.
