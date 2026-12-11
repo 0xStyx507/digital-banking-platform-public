@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital Banking Platform · Laboratorio local</title>
+  <link rel="stylesheet" href="/demo.css">
+  <script src="/demo.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">LABORATORIO DE PORTAFOLIO · DATOS FICTICIOS</p>
+    <h1>Digital Banking Platform</h1>
+    <p>Transfiere fondos ficticios entre dos cuentas y comprueba por qué un reintento no debe duplicar el movimiento.</p>
+  </header>
+  <section aria-labelledby="accounts-title">
+    <h2 id="accounts-title">Cuentas de prueba</h2>
+    <ul id="accounts"></ul>
+  </section>
+  <section aria-labelledby="transfer-title">
+    <h2 id="transfer-title">Simular transferencia</h2>
+    <form id="transfer" novalidate>
+      <label for="from">Origen</label>
+      <select id="from"><option value="checking">Corriente de prueba</option><option value="savings">Ahorro de prueba</option></select>
+      <label for="amount">Importe en centavos USD</label>
+      <input type="number" id="amount" min="1" max="1000" step="1" value="250" required>
+      <div class="buttons">
+        <button id="submit" type="submit">Transferir</button>
+        <button id="retry" type="button" disabled>Reintentar la misma operación</button>
+      </div>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+  <section aria-labelledby="history-title">
+    <h2 id="history-title">Historial de movimientos</h2>
+    <ol id="history"></ol>
+  </section>
+  <footer>Sin cuentas reales, autenticación ni servicios externos. La memoria se reinicia al detener el servidor.</footer>
+</main>
+</body>
+</html>
