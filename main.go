@@ -163,7 +163,7 @@ func app(l *ledger) http.Handler {
 	static := http.FileServerFS(web)
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/", "/demo.css", "/demo.js":
+		case "/", "/demo.css", "/demo.js", "/portal-hellheim.svg":
 			static.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
@@ -176,7 +176,7 @@ func app(l *ledger) http.Handler {
 		}
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Content-Security-Policy", strings.Join([]string{"default-src 'none'", "style-src 'self'", "script-src 'self'", "connect-src 'self'", "form-action 'none'", "base-uri 'none'", "frame-ancestors 'none'"}, "; "))
+		w.Header().Set("Content-Security-Policy", strings.Join([]string{"default-src 'none'", "style-src 'self'", "script-src 'self'", "connect-src 'self'", "img-src 'self'", "form-action 'none'", "base-uri 'none'", "frame-ancestors 'none'"}, "; "))
 		mux.ServeHTTP(w, r)
 	})
 }
