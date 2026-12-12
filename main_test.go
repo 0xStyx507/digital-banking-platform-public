@@ -138,6 +138,13 @@ func TestHTTPWorkflow(t *testing.T) {
 			t.Fatalf("%s: %d", path, w.Code)
 		}
 	}
+	icon := call(app, "GET", "/portal-hellheim.svg", address, "", "", "")
+	if !strings.Contains(home.Body.String(), `href="/portal-hellheim.svg"`) ||
+		!strings.Contains(home.Header().Get("Content-Security-Policy"), "img-src 'self'") ||
+		icon.Code != 200 || icon.Header().Get("Content-Type") != "image/svg+xml" ||
+		!strings.Contains(icon.Body.String(), "<svg") {
+		t.Fatalf("favicon: %d %s", icon.Code, icon.Header().Get("Content-Type"))
+	}
 	transferJSON := `{"from":"checking","to":"savings","cents":250}`
 	for i, want := range []int{201, 200} {
 		w := call(app, "POST", "/api/transfers", address, "http://"+address, "application/json", transferJSON)
